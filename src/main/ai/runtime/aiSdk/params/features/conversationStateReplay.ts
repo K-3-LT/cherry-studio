@@ -52,8 +52,7 @@ export const conversationStateReplayFeature: RequestFeature = {
     const nativeGemini = endpoint === ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT
     const compatibleGemini =
       (bridge || sdkConfig.providerId !== 'openrouter') && isGeminiCompatibleChat(scope, endpoint)
-    const needsLegacyGeminiReplay =
-      compatibleGemini || (nativeGemini && (isGemini3Model(model) || isGemini4Model(model)))
+    const needsLegacyGeminiReplay = compatibleGemini || nativeGemini
     const namespaces = [...new Set(['openai', 'xai', sdkConfig.providerOptionsKey])]
     return [
       definePlugin({
