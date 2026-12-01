@@ -32,7 +32,7 @@ function useMemorySnapshot(agentId: string) {
     setLoading(true)
     setError(false)
     try {
-      const next = await ipcApi.request('agent.memory.read', { agentId })
+      const next = await ipcApi.request('agent.memory.read', { agentId, identityOnly: true })
       if (id === requestId.current) setSnapshot(next)
     } catch {
       if (id === requestId.current) setError(true)
@@ -340,8 +340,13 @@ export function AgentMemoryPanel({
       <section className="flex min-h-0 flex-1 flex-col" aria-label={t('agent.memory.title')}>
         {file === 'private' ? (
           <PrivateMemoryPage agentId={agent.id} openFolder={openFolder} />
+        ) : file ? (
+          (status ?? filePage)
         ) : (
-          (status ?? (file ? filePage : list))
+          <>
+            {status}
+            {list}
+          </>
         )}
         {selected ? (
           <footer className="flex shrink-0 flex-col gap-1 pt-3 text-muted-foreground text-xs">

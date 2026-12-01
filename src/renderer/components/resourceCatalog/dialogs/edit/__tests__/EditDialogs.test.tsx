@@ -3001,7 +3001,7 @@ describe('Agent configuration memory', () => {
         return {
           content:
             (input as { path: string }).path === 'MEMORY.md'
-              ? 'Private entry body\n\n[View topic](.memories/topic.md)\n\n[Internal wiki](https://wiki.private.test/notes)'
+              ? 'Private entry body\n\n[View topic](./.memories/./topic.md)\n\n[Internal wiki](https://wiki.private.test/notes)\n\n![Private image](https://wiki.private.test/image.png)'
               : 'Private topic body',
           truncated: false
         }
@@ -3046,6 +3046,11 @@ describe('Agent configuration memory', () => {
       'href',
       'https://wiki.private.test/notes'
     )
+    expect(screen.getByText('Private image')).toBeVisible()
+    expect(document.querySelector('img[src*="wiki.private.test"]')).toBeNull()
+    await user.hover(screen.getByRole('link', { name: 'Internal wiki' }))
+    // The ordinary Markdown preview opens after 500 ms.
+    await new Promise((resolve) => setTimeout(resolve, 600))
     expect(fetch).not.toHaveBeenCalled()
     await user.click(screen.getByRole('link', { name: 'View topic' }))
     expect(await screen.findByText('Private topic body')).toBeVisible()

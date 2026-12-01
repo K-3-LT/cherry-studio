@@ -8,7 +8,7 @@ interface MarkdownHostProviderProps extends MarkdownHost {
 
 export function MarkdownHostProvider({
   children,
-  showLinkFavicons,
+  allowRemotePreviews,
   resolveImageSrc,
   openFilePath,
   openExternalUrl,
@@ -19,7 +19,7 @@ export function MarkdownHostProvider({
 }: MarkdownHostProviderProps) {
   const value = useMemo(
     () => ({
-      showLinkFavicons,
+      allowRemotePreviews,
       resolveImageSrc,
       openFilePath,
       openExternalUrl,
@@ -29,7 +29,7 @@ export function MarkdownHostProvider({
       notifyError
     }),
     [
-      showLinkFavicons,
+      allowRemotePreviews,
       resolveImageSrc,
       openFilePath,
       openExternalUrl,

@@ -40,8 +40,9 @@ function usePrivateMemoryIndex(agentId: string, revision: number) {
 export function PrivateMemoryPage({ agentId, openFolder }: { agentId: string; openFolder: () => Promise<void> }) {
   const { t } = useTranslation()
   const [revision, refresh] = useState(0)
-  const [path, select] = useState('MEMORY.md')
+  const [selection, select] = useState('MEMORY.md')
   const index = usePrivateMemoryIndex(agentId, revision)
+  const path = index?.status === 'complete' && !index.files.includes(selection) ? 'MEMORY.md' : selection
   return (
     <>
       <div className="flex shrink-0 items-center justify-between gap-3">
@@ -167,10 +168,15 @@ function PrivateMemoryContent({
   return (
     <div className="markdown py-4 text-sm">
       <MarkdownHostProvider
-        showLinkFavicons={false}
+        allowRemotePreviews={false}
         openFilePath={(href) => {
-          const relative = href.replace(/^\.\//, '')
-          const target = path.startsWith('.memories/') ? '.memories/' + relative : relative
+          const segments = path.split('/').slice(0, -1)
+          for (const segment of href.split('/')) {
+            if (segment === '.') continue
+            if (segment === '..' && segments.length && segments.at(-1) !== '..') segments.pop()
+            else segments.push(segment)
+          }
+          const target = segments.join('/')
           if (files.includes(target)) select(target)
           else toast.error(t('agent.memory.not_exists'))
         }}>
