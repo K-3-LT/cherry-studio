@@ -6,7 +6,7 @@ import { app } from 'electron'
 import { application } from '@application'
 import { SandboxManager } from '@cherrystudio/sandbox'
 import { type DiagnosticGroup, type DiagnosticInteraction, runDiagnostics } from '@cherrystudio/sandbox/diagnostics'
-import type { SandboxSpec } from '@cherrystudio/sandbox/types'
+import type { RawSandboxInstance, SandboxProbe, SandboxSpec } from '@cherrystudio/sandbox/types'
 import { loggerService } from '@logger'
 import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import type { InputFor, OutputFor } from '@shared/ipc/types'
@@ -42,6 +42,17 @@ export class SandboxService extends BaseService {
       status: assessment.status,
       report: JSON.stringify({ versions: process.versions, ...assessment }, null, 2)
     }
+  }
+
+  /** Asks the backend whether it can run `spec` on this machine; an invalid spec throws. */
+  probeCommand(spec: SandboxSpec): Promise<SandboxProbe> {
+    return this.manager.probe(spec)
+  }
+
+  /** Starts one command the service owns until it completes; stopping the service stops it. */
+  startCommand(spec: SandboxSpec & { channel: 'none' }, signal?: AbortSignal): RawSandboxInstance {
+    if (!this.isReady) throw new Error('Sandbox service is not ready')
+    return this.manager.start(spec, { signal })
   }
 
   async run(input: InputFor<'sandbox.run'>, senderId: string | null): Promise<OutputFor<'sandbox.run'>> {
